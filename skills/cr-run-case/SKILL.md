@@ -1,5 +1,5 @@
 ---
-name: run-case
+name: cr-run-case
 description: 使用 Ego Lite 按测试阶段、标签、分类、多个用例编号或路径验收。支持自动分批、进度查询和断点续跑。单条只生成明细，多条额外生成批次汇总。
 ---
 
@@ -9,14 +9,14 @@ description: 使用 Ego Lite 按测试阶段、标签、分类、多个用例编
 
 ## 选择与启动
 
-接受 `run-case CASE-0014`、`run-case CASE-0014 CASE-0015`、`run-case JJSTD-12345`、`run-case regression/tasks/edit`、`run-case jira`、`run-case regression`、`run-case all`。支持 `--stage jira|regression`、`--platform pc|mb`、`--tag 编辑`、`--category tasks`、`--env ft` 和 `--batch-size 5`，也可用自然语言指定。完整路径可写为 `jira/JJSTD-12345/CASE-0001`。同类标签或分类可重复，取并集；不同条件取交集。多个目标按完整路径去重。短编号匹配多条时展示候选并确认，不猜测，不扩大执行范围。
+接受 `cr-run-case CASE-0014`、`cr-run-case CASE-0014 CASE-0015`、`cr-run-case JJSTD-12345`、`cr-run-case regression/tasks/edit`、`cr-run-case jira`、`cr-run-case regression`、`cr-run-case all`。支持 `--stage jira|regression`、`--platform pc|mb`、`--tag 编辑`、`--category tasks`、`--env ft` 和 `--batch-size 5`，也可用自然语言指定。完整路径可写为 `jira/JJSTD-12345/CASE-0001`。同类标签或分类可重复，取并集；不同条件取交集。多个目标按完整路径去重。短编号匹配多条时展示候选并确认，不猜测，不扩大执行范围。
 
 在仓库根目录调用 `node "<skill>/scripts/run.mjs"` 进度工具。将末尾单独给出的环境（例如 ft）转换为 `--env ft`，参数有空格时加引号。每轮只使用一个环境。以下为 Agent 内部操作，用户只需发起一次任务。
 
-- 新任务先运行 `node "<skill>/scripts/run.mjs" plan <选择参数>`，核对目标、用例和数量。`environments` 可选，省略或留空适用于所有环境。只有 run-case 按该字段筛选，Playwright E2E 独立执行。计划在分批前跳过不适用的用例，向用户说明 `skipped` 中的完整路径，不为跳过项生成报告。全部不适用时提示原因并停止。仅预览时到此结束。筛选为空、歧义、环境错误时说明原因，不创建运行。范围和目标明确后，用相同参数执行 `node "<skill>/scripts/run.mjs" start <选择参数>`，向用户报告运行编号 id、环境、总数和批数。
+- 新任务先运行 `node "<skill>/scripts/run.mjs" plan <选择参数>`，核对目标、用例和数量。`environments` 可选，省略或留空适用于所有环境。只有 cr-run-case 按该字段筛选，Playwright E2E 独立执行。计划在分批前跳过不适用的用例，向用户说明 `skipped` 中的完整路径，不为跳过项生成报告。全部不适用时提示原因并停止。仅预览时到此结束。筛选为空、歧义、环境错误时说明原因，不创建运行。范围和目标明确后，用相同参数执行 `node "<skill>/scripts/run.mjs" start <选择参数>`，向用户报告运行编号 id、环境、总数和批数。
 - 以 `start` 返回的 `total` 为准。单条任务的 `summary` 为 null，只写明细。多条任务即使只分一批也由工具生成汇总。续跑时沿用原任务总数，不能按剩余条数判断。
-- `run-case --status [运行编号]` 调用 `node "<skill>/scripts/run.mjs" status [运行编号]`，只查询进度。省略编号列出本机任务。
-- `run-case --resume <运行编号>` 调用 `node "<skill>/scripts/run.mjs" resume <运行编号>`。未指定编号时查询 status，仅在唯一未完成任务时直接恢复。复用原站点、环境、分批与用例清单，不重新 start，不重新筛选。目标配置改变时停止并说明。已完成的任务直接交付已有报告。
+- `cr-run-case --status [运行编号]` 调用 `node "<skill>/scripts/run.mjs" status [运行编号]`，只查询进度。省略编号列出本机任务。
+- `cr-run-case --resume <运行编号>` 调用 `node "<skill>/scripts/run.mjs" resume <运行编号>`。未指定编号时查询 status，仅在唯一未完成任务时直接恢复。复用原站点、环境、分批与用例清单，不重新 start，不重新筛选。目标配置改变时停止并说明。已完成的任务直接交付已有报告。
 - 进度位于 `.case-runs/<运行编号>.json`，每次只允许一个执行者处理同一运行。每批默认 5 条，逐条串行。工具管理清单与进度，浏览器操作由你通过 Ego Lite 完成，不能将生成计划视为测试通过。
 
 未安装 `ego-browser` 或无法连接 Ego Lite 时，可以预览计划或查询进度。真正验收前先确认浏览器可用。项目地址来自 `config/env/<环境>.json` 的 `baseURL`，站点名来自 `config/env/default.json` 的 `site`。按需读取 `local.json`、`local-<环境>.json` 覆盖值。任务进度和报告都保存在业务项目中。
@@ -31,7 +31,7 @@ description: 使用 Ego Lite 按测试阶段、标签、分类、多个用例编
 用户可在同一条消息中指定 Profile 和独立 Space，例如：
 
 ```text
-$run-case jira/JJSTD-12345/CASE-0001 --env ft --platform pc
+$cr-run-case jira/JJSTD-12345/CASE-0001 --env ft --platform pc
 请用 $ego-browser 在 qa@example.com 这个 Profile 下新建独立 Space 执行。
 ```
 

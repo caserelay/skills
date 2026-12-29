@@ -23,7 +23,7 @@ test('可选 Midscene 回放从业务项目读取步骤截图并输出到当前�
   const result = spawnSync(
     process.execPath,
     [
-      join(process.cwd(), 'skills/run-case/scripts/midscene.mjs'),
+      join(process.cwd(), 'skills/cr-run-case/scripts/midscene.mjs'),
       'evidence.json',
     ],
     {

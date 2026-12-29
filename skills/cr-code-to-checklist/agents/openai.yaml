@@ -1,0 +1,4 @@
+interface:
+  display_name: "生成测试清单"
+  short_description: "从业务代码变更中提取测试要点，生成可直接添加到 CaseRelay 的 Markdown 附件"
+  default_prompt: "使用 $cr-code-to-checklist 分析当前项目的未提交改动，生成一份供 CaseRelay「AI 生成用例」上传的 Markdown 附件。"

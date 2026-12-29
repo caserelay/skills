@@ -33,7 +33,7 @@ function fixture(t: TestContext) {
         join(
           process.cwd(),
           'skills',
-          args[0] === 'new.mjs' ? 'prd-to-test-cases' : 'run-case',
+          args[0] === 'new.mjs' ? 'cr-prd-to-test-cases' : 'cr-run-case',
           'scripts',
           args[0],
         ),

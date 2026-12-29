@@ -70,7 +70,7 @@ Frontmatter 位于文件顶部的两行 `---` 之间。**只有 `title` 必填**
 | `jiraNote` | 字符串 | 显示在 Jira 编号旁的补充说明 |
 | `relatedCases` | 字符串数组 | 填写关联用例的完整 `caseKey`。支持同阶段和跨阶段关联，只需一方填写，双方详情页都会显示 |
 | `platforms` | 字符串数组 | 适用平台，支持 `pc`（电脑端）和 `mb`（移动端），可同时填写 |
-| `environments` | 字符串数组 | 限制 `run-case` 的适用环境，默认适用于所有环境 |
+| `environments` | 字符串数组 | 限制 `cr-run-case` 的适用环境，默认适用于所有环境 |
 
 ## 正文写法
 
@@ -144,4 +144,4 @@ node "<skill>/scripts/new.mjs" regression/tasks/create "添加待办" --platform
 environments: [ft, pre]
 ```
 
-新建时显式传入 `--env ft` 会生成 `environments: [ft]`。只有 `run-case` 按此字段筛选用例，Playwright E2E 独立运行。
+新建时显式传入 `--env ft` 会生成 `environments: [ft]`。只有 `cr-run-case` 按此字段筛选用例，Playwright E2E 独立运行。

@@ -2,12 +2,14 @@
 
 English · [简体中文](README.zh.md)
 
-Write Markdown test cases from requirements and run browser acceptance tests in a CaseRelay project. Each Skill includes its own Node.js scripts and references.
+Turn code changes or existing notes into test checklists, draft Markdown cases from requirements, and run browser acceptance tests. Install each Skill independently.
 
 | Skill | Use it to |
 | --- | --- |
-| [prd-to-test-cases](skills/prd-to-test-cases/SKILL.md) | Create or update acceptance and regression cases from Jira, a PRD or pasted requirements. |
-| [run-case](skills/run-case/SKILL.md) | Plan a run, check business rules, collect step evidence and resume interrupted runs. |
+| [cr-code-to-checklist](skills/cr-code-to-checklist/SKILL.md) | Turn a Git diff or feature into a Markdown attachment for CaseRelay’s AI case generator. |
+| [cr-text-to-checklist](skills/cr-text-to-checklist/SKILL.md) | Format existing notes as a Markdown attachment without reading code or adding scenarios. |
+| [cr-prd-to-test-cases](skills/cr-prd-to-test-cases/SKILL.md) | Create or update acceptance and regression cases from Jira, a PRD or pasted requirements. |
+| [cr-run-case](skills/cr-run-case/SKILL.md) | Plan a run, check business rules, collect step evidence and resume interrupted runs. |
 
 ## Install
 
@@ -17,18 +19,50 @@ Use Node.js 24.24.0 or later. Run the command in your project root and select yo
 npx skills add caserelay/skills
 ```
 
-Add `--skill prd-to-test-cases` or `--skill run-case` to select one Skill, or `-g` to install globally. For live browser tests, install [Ego Lite](https://lite.ego.app/) and its `ego-browser` Skill. Planning works without a browser.
+Add `--skill <name>` to select one Skill, or `-g` to install globally. For live browser tests, install [Ego Lite](https://lite.ego.app/) and its `ego-browser` Skill. Planning works without a browser.
 
 ## Usage
 
-Open the project in your agent. Try these prompts with the [Hub](https://github.com/caserelay/hub) sample data.
+### Format existing notes
 
-```text
-prd-to-test-cases Draft PC cases for DEMO-1234. Pressing Escape while editing must restore the original title.
-run-case JJSTD-12345 --env ft --platform pc
+Install this Skill when you already have the requirements or test notes.
+
+```bash
+npx skills add caserelay/skills --skill cr-text-to-checklist
 ```
 
-Cases live under `docs/cases/`. The runner reads `config/env/` and optional rules in `docs/rules/`. It saves local progress under `.case-runs/` and reports under `docs/reports/env/<environment>/`. Multi-case runs also produce a batch summary. See the [report guide](skills/run-case/references/report-format.md) for optional Midscene replay.
+```text
+$cr-text-to-checklist Format the DEMO-1234 test notes from our conversation as a CaseRelay attachment.
+```
+
+The agent returns just the `.md` file, ready to attach. You can also use the [blank template](skills/cr-text-to-checklist/assets/test-checklist.md).
+
+### Prepare an attachment from code
+
+Run this command in the application repository. This Skill needs no CaseRelay project setup.
+
+```bash
+npx skills add caserelay/skills --skill cr-code-to-checklist
+```
+
+Ask your agent to review the changes.
+
+```text
+$cr-code-to-checklist Review the current branch against origin/main for DEMO-1234. Focus on saving and cancelling edits.
+```
+
+In the [CaseRelay plugin](https://github.com/caserelay/dsh-plugin-caserelay), open **Generate cases → Add attachments** and select [DEMO-1234-test-checklist.md](skills/cr-code-to-checklist/references/DEMO-1234-test-checklist.md). The file can supply the entire brief. An empty acceptance form can pick up a unique `Jira:` line. For regression, select a module and feature.
+
+### Write and run cases
+
+Try these prompts with the [Hub](https://github.com/caserelay/hub) sample data.
+
+```text
+cr-prd-to-test-cases Draft PC cases for DEMO-1234. Pressing Escape while editing must restore the original title.
+cr-run-case JJSTD-12345 --env ft --platform pc
+```
+
+Cases live under `docs/cases/`. The runner reads `config/env/` and optional rules in `docs/rules/`. It saves local progress under `.case-runs/` and reports under `docs/reports/env/<environment>/`. Multi-case runs also produce a batch summary. See the [report guide](skills/cr-run-case/references/report-format.md) for optional Midscene replay.
 
 ## Development
 

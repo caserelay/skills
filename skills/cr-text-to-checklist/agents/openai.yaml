@@ -1,0 +1,4 @@
+interface:
+  display_name: "整理提测清单"
+  short_description: "将已有需求或测试要点排成 CaseRelay 可上传的 Markdown 附件，只整理格式"
+  default_prompt: "使用 $cr-text-to-checklist 把上面已有的测试要点整理为 CaseRelay 可上传的 Markdown 附件，保留原意，只交付文件。"

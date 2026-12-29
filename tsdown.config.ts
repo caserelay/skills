@@ -20,8 +20,8 @@ function skill(name: string, entry: string): UserConfig {
 }
 
 export default defineConfig([
-  skill('prd-to-test-cases', 'src/cases/new.ts'),
-  skill('prd-to-test-cases', 'src/cases/check.ts'),
-  skill('run-case', 'src/cases/run.ts'),
-  skill('run-case', 'src/reports/midscene.ts'),
+  skill('cr-prd-to-test-cases', 'src/cases/new.ts'),
+  skill('cr-prd-to-test-cases', 'src/cases/check.ts'),
+  skill('cr-run-case', 'src/cases/run.ts'),
+  skill('cr-run-case', 'src/reports/midscene.ts'),
 ])

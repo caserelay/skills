@@ -48,6 +48,6 @@ steps:
 
 ## Midscene 回放
 
-这一步可选。脚本使用项目中已安装的 `@midscene/core`，也支持独立安装到用户目录。需要时由用户在 Bash 中运行 `npm install --prefix "$HOME/.caserelay/midscene" @midscene/core@1.20.1`。`<skill>` 指当前 run-case 的安装目录。
+这一步可选。脚本使用项目中已安装的 `@midscene/core`，也支持独立安装到用户目录。需要时由用户在 Bash 中运行 `npm install --prefix "$HOME/.caserelay/midscene" @midscene/core@1.20.1`。`<skill>` 指当前 cr-run-case 的安装目录。
 
 有已脱敏的截图时，在业务项目根目录运行 `node "<skill>/scripts/midscene.mjs" <报告.md>`。工具按 `steps` 顺序读取截图和对应的操作、预期、实际结果及状态，无需另写证据 JSON。导出成功后，将终端输出的 `replayUrl` 写入本报告 Frontmatter，再执行 record。默认保留已有同名回放。无截图或导出失败时记录原因，不伪造路径或改变验收结论。
