@@ -45,4 +45,14 @@ npx skills add . --list
 
 Edit `src/` and run `pnpm build` to refresh the bundled scripts in `skills/*/scripts/`. Commit the bundles with the source so a single Skill works after installation.
 
+## Release
+
+Commit the source and updated bundles to `main`, then run the following command from a clean working tree.
+
+```bash
+pnpm release
+```
+
+After `pnpm check` passes, `changelogen` bumps the version in `package.json`, updates `CHANGELOG.md`, creates a release commit and an annotated Git tag such as `v1.0.1`, then pushes both to the remote. Users install the Skills directly from GitHub. This command skips npm publication and GitHub Releases.
+
 [MIT](LICENSE)

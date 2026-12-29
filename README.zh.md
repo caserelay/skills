@@ -45,4 +45,14 @@ npx skills add . --list
 
 修改 `src/` 后，用 `pnpm build` 更新 `skills/*/scripts/` 中的分发脚本。将脚本和源码一起提交，确保用户单独安装任一 Skill 后即可使用。
 
+## 版本发布
+
+将源码和最新的分发脚本一起提交到 `main`，确认工作区干净后执行以下命令。
+
+```bash
+pnpm release
+```
+
+`pnpm check` 通过后，`changelogen` 更新 `package.json` 中的版本号和 `CHANGELOG.md`，创建发布提交和带注释的 Git 标签（如 `v1.0.1`），再将两者推送到远程仓库。用户直接从 GitHub 安装 Skills。该命令不会发布到 npm，也不会创建 GitHub Release。
+
 [MIT](LICENSE)
