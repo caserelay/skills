@@ -1,6 +1,6 @@
 {
   "name": "@caserelay/skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Portable Agent Skills for writing test cases and running browser acceptance tests.",
   "type": "module",
   "private": true,
