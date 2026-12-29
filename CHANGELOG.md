@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v1.0.2
+
+[compare changes](https://github.com/caserelay/skills/compare/v1.0.1...v1.0.2)
+
+### 🏡 Chore
+
+- Update scripts ([047cedc](https://github.com/caserelay/skills/commit/047cedc))
+
+### ❤️ Contributors
+
+- Wenqing <wenqing@kerrylan.com>
+
 ## v1.0.1
 
 
