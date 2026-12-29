@@ -53,6 +53,6 @@ npx skills add . --list
 pnpm release
 ```
 
-`pnpm check` 通过后，`changelogen` 更新 `package.json` 中的版本号和 `CHANGELOG.md`，创建发布提交和带注释的 Git 标签（如 `v1.0.1`），再将两者推送到远程仓库。用户直接从 GitHub 安装 Skills。该命令不会发布到 npm，也不会创建 GitHub Release。
+`changelogen` 更新 `package.json` 中的版本号和 `CHANGELOG.md`，创建发布提交和带注释的 Git 标签（如 `v1.0.1`），再将两者推送到远程仓库。用户直接从 GitHub 安装 Skills。该命令不会发布到 npm，也不会创建 GitHub Release。
 
 [MIT](LICENSE)

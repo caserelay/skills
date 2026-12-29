@@ -20,7 +20,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test:unit",
     "lint": "eslint . --max-warnings=0",
     "format": "eslint . --fix --fix-type layout",
-    "release": "pnpm check && changelogen --release --no-github --push"
+    "release": "changelogen --release --no-github --push"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

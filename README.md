@@ -53,6 +53,6 @@ Commit the source and updated bundles to `main`, then run the following command 
 pnpm release
 ```
 
-After `pnpm check` passes, `changelogen` bumps the version in `package.json`, updates `CHANGELOG.md`, creates a release commit and an annotated Git tag such as `v1.0.1`, then pushes both to the remote. Users install the Skills directly from GitHub. This command skips npm publication and GitHub Releases.
+`changelogen` bumps the version in `package.json`, updates `CHANGELOG.md`, creates a release commit and an annotated Git tag such as `v1.0.1`, then pushes both to the remote. Users install the Skills directly from GitHub. This command skips npm publication and GitHub Releases.
 
 [MIT](LICENSE)
