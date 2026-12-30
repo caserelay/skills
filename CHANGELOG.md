@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v1.2.0
+
+[compare changes](https://github.com/caserelay/skills/compare/v1.1.0...v1.2.0)
+
+### 🚀 Enhancements
+
+- Update skills ([5ff0966](https://github.com/caserelay/skills/commit/5ff0966))
+
+### ❤️ Contributors
+
+- Wenqing <wenqing@kerrylan.com>
+
 ## v1.1.0
 
 [compare changes](https://github.com/caserelay/skills/compare/v1.0.2...v1.1.0)
