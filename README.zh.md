@@ -62,6 +62,8 @@ cr-prd-to-test-cases 为 DEMO-1234 编写 PC 用例。编辑待办标题时按 E
 cr-run-case JJSTD-12345 --env ft --platform pc
 ```
 
+规则按组编号。用例中的 `rules: [tasks/RULE-0001]` 引用 `docs/rules/tasks/RULE-0001.md`。在 `new.mjs` 中传 `--rule 分组/RULE-0001` 设置默认规则，在 `run.mjs plan` 和 `start` 中传入同一参数只追加到本次执行。支持多次指定，续跑使用原快照。
+
 用例保存在 `docs/cases/`。执行时读取 `config/env/` 和可选的 `docs/rules/` 业务规则。进度保存在本地 `.case-runs/`，报告写入 `docs/reports/env/<环境>/`。多条用例额外生成批次汇总。可选的 Midscene 回放见[报告说明](skills/cr-run-case/references/report-format.md)。
 
 ## 本地开发

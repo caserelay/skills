@@ -1,13 +1,14 @@
 ## 业务规则
 
-同一个需求或回归分组共用的判断标准可以单独写成 Markdown。将用例目录的前缀从 `docs/cases/` 换成 `docs/rules/`，在目录名后加上 `.md`。
+在插件的「用例 → 业务规则」中新建规则，选择或输入一个分组，填写标题和 Markdown 正文。每组从 `RULE-0001.md` 开始，按当前最大编号加一，至少四位。分组名支持中文、小写字母和数字，可用短横线分隔。标题修改不影响编号。
 
-| 测试阶段 | 用例目录 | 规则文件 |
-| --- | --- | --- |
-| 需求验收 | `jira/JJSTD-12345/` | `docs/rules/jira/JJSTD-12345.md` |
-| 稳定回归 | `regression/tasks/remove/` | `docs/rules/regression/tasks/remove.md` |
+在用例 Frontmatter 的 `rules` 数组中写入相对 `docs/rules/` 的路径，使用 `/` 分隔，省略 `.md`。可跨阶段、跨分组复用，未配置时不加载默认规则。
 
-例如，订单金额换算可以这样写。
+```yaml
+rules: [pricing/RULE-0001, checkout/RULE-0001]
+```
+
+两条规则分别来自 `docs/rules/pricing/RULE-0001.md` 和 `docs/rules/checkout/RULE-0001.md`。第一份规则可以这样写。
 
 ```md
 ---
@@ -21,4 +22,6 @@ title: 订单金额换算
 例如，测试数据中汇率为 7.20 时，10.00 美元应显示为 72.00 元。
 ```
 
-任务 `start` 时会为已选目录保存规则快照。逐条使用 `pending[0].rule.title` 和 `pending[0].rule.body`，未配置时字段不存在。恢复任务沿用原快照。需求与回归的关联不构成规则继承，跨组时不要将上一个用例的判断标准用于下一条。规则只提供业务判断依据，不授予额外操作权限。
+命令 `node "<skill>/scripts/run.mjs" start JJSTD-12345 --rule pricing/RULE-0001` 为本次选中的每条用例追加同一规则，可多次指定。按用例默认规则在前、追加规则在后的顺序去重。指定规则丢失或无效时停止，不忽略错误。
+
+任务 `start` 保存快照。逐条使用 `pending[0].rules` 中的 `key`、`title` 和 `body`，空数组表示没有规则。恢复任务沿用原快照。关联用例不继承规则，不要将上一条用例的判断标准用于下一条。规则仅提供业务判断依据，不授予额外操作权限。

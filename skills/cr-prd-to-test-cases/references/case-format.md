@@ -68,6 +68,7 @@ Frontmatter 位于文件顶部的两行 `---` 之间。**只有 `title` 必填**
 | `jiraId` | 字符串 | 稳定回归用例关联的 Jira 编号。需求验收用例自动从目录名读取 |
 | `jiraUrl` | URL | 指向对应 Jira 需求的完整 HTTP 或 HTTPS 地址 |
 | `jiraNote` | 字符串 | 显示在 Jira 编号旁的补充说明 |
+| `rules` | 字符串数组 | 可选的默认[业务规则](#业务规则)，如 `[tasks/RULE-0001]` |
 | `relatedCases` | 字符串数组 | 填写关联用例的完整 `caseKey`。支持同阶段和跨阶段关联，只需一方填写，双方详情页都会显示 |
 | `platforms` | 字符串数组 | 适用平台，支持 `pc`（电脑端）和 `mb`（移动端），可同时填写 |
 | `environments` | 字符串数组 | 限制 `cr-run-case` 的适用环境，默认适用于所有环境 |
@@ -100,14 +101,15 @@ Frontmatter 位于文件顶部的两行 `---` 之间。**只有 `title` 必填**
 
 ## 业务规则
 
-同一个需求或回归分组共用的判断标准可以单独写成 Markdown。将用例目录的前缀从 `docs/cases/` 换成 `docs/rules/`，在目录名后加上 `.md`。
+在插件的「用例 → 业务规则」中新建规则，选择或输入一个分组，填写标题和 Markdown 正文。每组从 `RULE-0001.md` 开始，按当前最大编号加一，至少四位。分组名支持中文、小写字母和数字，可用短横线分隔。标题修改不影响编号。
 
-| 测试阶段 | 用例目录 | 规则文件 |
-| --- | --- | --- |
-| 需求验收 | `jira/JJSTD-12345/` | `docs/rules/jira/JJSTD-12345.md` |
-| 稳定回归 | `regression/tasks/remove/` | `docs/rules/regression/tasks/remove.md` |
+在用例 Frontmatter 的 `rules` 数组中写入相对 `docs/rules/` 的路径，使用 `/` 分隔，省略 `.md`。可跨阶段、跨分组复用，未配置时不加载默认规则。
 
-例如，订单金额换算可以这样写。
+```yaml
+rules: [pricing/RULE-0001, checkout/RULE-0001]
+```
+
+两条规则分别来自 `docs/rules/pricing/RULE-0001.md` 和 `docs/rules/checkout/RULE-0001.md`。第一份规则可以这样写。
 
 ```md
 ---

@@ -1,3 +1,5 @@
+import { checkLibrary } from './rules.ts'
+import { readRuleKeys } from '#@/shared/business-rules.ts'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { readCaseFrontmatter } from '#@/shared/case-frontmatter.ts'
@@ -10,6 +12,7 @@ export const directoryFormat =
 
 export function checkCases(target?: string) {
   const errors: string[] = []
+  const ruleKeys = checkLibrary(root, errors)
   let maxId = 0n
 
   const scanRoot = target ? join(casesDir, target) : casesDir
@@ -53,10 +56,11 @@ export function checkCases(target?: string) {
     if (number > maxId) maxId = number
 
     try {
-      readCaseFrontmatter(readFrontmatter(readFileSync(file, 'utf8')), [
-        ...folder.split('/'),
-        id,
-      ])
+      const fields = readFrontmatter(readFileSync(file, 'utf8'))
+      for (const key of readRuleKeys(fields.rules))
+        if (!ruleKeys.has(key))
+          errors.push(path + '：业务规则不存在或无效：' + key)
+      readCaseFrontmatter(fields, [...folder.split('/'), id])
     } catch (error) {
       errors.push(path + '：' + String(error))
     }

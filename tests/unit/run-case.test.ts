@@ -1,4 +1,4 @@
-import { markdown } from '#@/shared/frontmatter.ts'
+import { readFrontmatter, markdown } from '#@/shared/frontmatter.ts'
 import assert from 'node:assert/strict'
 import {
   existsSync,
@@ -37,39 +37,60 @@ function fixture(t: TestContext) {
   add('regression/tasks/edit/CASE-0003')
   return { root, add, write }
 }
-test('业务规则按需求或回归分组隔离，恢复任务沿用启动时的内容', async (t) => {
-  const { root, write } = fixture(t)
-  const jira = 'docs/rules/jira/TODO-1.md'
-  const regression = 'docs/rules/regression/tasks/edit.md'
-  write(jira, '---\ntitle: 标题规则\n---\n只修改标题。')
-  write(regression, '---\ntitle: 编辑规则\n---\n取消时还原标题。')
+test('按用例合并默认与临时规则，同号跨组隔离，断点续跑使用原快照', async (t) => {
+  const { root, write, add } = fixture(t)
+  const a = 'tasks/RULE-0001',
+    b = 'edit/RULE-0001'
+  const file = 'docs/rules/' + a + '.md'
+  write(file, '---\ntitle: 标题规则\n---\n只修改标题。')
+  write(
+    'docs/rules/' + b + '.md',
+    '---\ntitle: 编辑规则\n---\n取消时还原标题。',
+  )
+  add('jira/TODO-1/CASE-0001', '[]\nrules: [' + a + ']')
+  add('regression/tasks/edit/CASE-0002', '[]\nrules: [' + b + ',' + a + ']')
   const target = async () => ({
     site: 'example',
     environment: 'development',
     baseURL: 'https://example.com/',
   })
-  const run = await runCommand(root, ['start', 'all'], target)
+  const run = await runCommand(root, ['start', 'all', '--rule', b], target)
   assert.ok('pending' in run)
   assert.deepEqual(
-    run.pending.map((i) => i.rule?.body),
-    ['只修改标题。', undefined, '取消时还原标题。', '取消时还原标题。'],
+    run.pending.map((i) => i.rules.map((r) => r.key)),
+    [[a, b], [b], [b, a], [b]],
   )
-  write(jira, '---\ntitle: 标题规则\n---\n')
+  assert.deepEqual(
+    plan(root, ['all', '--rule', a, '--rule', b], 'development').items[1]
+      .ruleKeys,
+    [a, b],
+  )
+  assert.deepEqual(plan(root, ['all'], 'development').items[1].ruleKeys, [])
+  write(file, '---\ntitle: 标题规则\n---\n')
   const resumed = await runCommand(root, ['resume', run.id], target)
   assert.ok('pending' in resumed)
   assert.deepEqual(
-    resumed.pending.map(({ key, rule }) => ({ key, rule })),
-    run.pending.map(({ key, rule }) => ({ key, rule })),
+    resumed.pending.map((i) => i.rules),
+    run.pending.map((i) => i.rules),
   )
   assert.throws(
     () => plan(root, ['all'], 'development'),
-    /TODO-1.md.*业务规则无效/,
+    /RULE-0001.md.*业务规则无效/,
   )
-  assert.equal(
-    plan(root, ['regression'], 'development').rules?.['regression/tasks/edit']
-      .title,
-    '编辑规则',
+  assert.deepEqual(plan(root, ['TODO-2'], 'development').items[0].ruleKeys, [])
+  assert.throws(
+    () => plan(root, ['TODO-2', '--rule', 'edit/RULE-0002'], 'development'),
+    /不存在/,
   )
+  for (const invalid of [
+    '../RULE-0001',
+    'edit/RULE-0000',
+    'edit/RULE-0001.md',
+    'tasks/RULE-0001, tasks/RULE-0001',
+  ]) {
+    add('jira/TODO-2/CASE-0001', '[]\nrules: [' + invalid + ']')
+    assert.throws(() => plan(root, ['TODO-2'], 'development'), /rules/)
+  }
 })
 
 test('选择器组合、完整路径去重与同号歧义', (t) => {
@@ -182,7 +203,13 @@ test('筛选后只剩单条时，启动、续跑和登记都不生成汇总', as
       environment: 'development',
       baseURL: 'https://example.com/',
     }))
-  const run = await cmd('start', 'jira')
+  const rule = 'pricing/RULE-0001'
+  write(
+    'docs/rules/' + rule + '.md',
+    markdown({ title: '金额' }, '## 换算\n\n汇率: 7.20'),
+  )
+  const run = await cmd('start', 'jira', '--rule', rule)
+  write('docs/rules/' + rule + '.md', markdown({ title: '金额' }, '新规则'))
   assert.ok('pending' in run)
   const { id, site, environment } = run
   const { key, report } = run.pending[0]
@@ -223,6 +250,9 @@ test('筛选后只剩单条时，启动、续跑和登记都不生成汇总', as
   }
   const saved = readFileSync(join(root, report), 'utf8')
   assert.match(saved, /singleCase: true/)
+  assert.deepEqual(readFrontmatter(saved).ruleSnapshots, [
+    { key: rule, title: '金额', body: '## 换算\n\n汇率: 7.20' },
+  ])
   assert.ok(saved.includes(body))
   assert.ok(!existsSync(join(root, 'docs/reports/env/development/batches')))
 })

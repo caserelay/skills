@@ -1,5 +1,5 @@
 import { readReport } from '#@/shared/report-detail.ts'
-import { ruleFolder, type BusinessRule } from '#@/shared/business-rules.ts'
+import { readRuleKeys, type BusinessRule } from '#@/shared/business-rules.ts'
 import { markdown, readFrontmatter } from '#@/shared/frontmatter.ts'
 import { randomUUID } from 'node:crypto'
 import {
@@ -123,6 +123,21 @@ function summary(run: Run) {
   )
 }
 
+function snapshots(run: Run, i: Run['items'][number]) {
+  const rules = readRuleKeys(i.ruleKeys).map((key) => {
+    const rule = run.rules?.[key]
+    if (!rule?.title || !rule.body) throw new Error('缺少业务规则快照：' + key)
+    return { key, ...rule }
+  })
+  // 兼容已启动的目录规则任务，仅使用旧进度中保存的快照。
+  if (i.ruleKeys === undefined) {
+    const key = i.key.slice(0, i.key.lastIndexOf('/'))
+    const rule = run.rules?.[key]
+    if (rule) rules.push({ key, ...rule })
+  }
+  return rules
+}
+
 function readResult(
   run: Run,
   item: Run['items'][number],
@@ -158,11 +173,23 @@ function readResult(
   const result = m.status
   if (result !== 'PASS' && result !== 'FAIL' && result !== 'BLOCKED')
     throw new Error('无效的报告状态：' + path)
-  // 登记后标记独立明细，清理时可区分它和缺失汇总的批次。
+  // 只登记计划中的快照，保留原报告正文、注释与换行。
+  const rules = snapshots(run, item)
+  const additions: string[] = []
   if (run.items.length === 1 && fields.singleCase === undefined)
+    additions.push('singleCase: true')
+  if (fields.ruleSnapshots !== undefined) {
+    if (JSON.stringify(fields.ruleSnapshots) !== JSON.stringify(rules))
+      throw new Error('报告的业务规则快照与执行计划不一致：' + path)
+  } else if (rules.length)
+    additions.push('ruleSnapshots: ' + JSON.stringify(rules))
+  if (additions.length)
     save(
       path,
-      source.replace(/^(\uFEFF?---[ \t]*)(\r?\n)/, '$1$2singleCase: true$2'),
+      source.replace(
+        /^(\uFEFF?---[ \t]*)(\r?\n)/,
+        (_, header, eol) => header + eol + additions.join(eol) + eol,
+      ),
     )
   return result
 }
@@ -173,7 +200,7 @@ type Batch = Progress & {
   pending: (Run['items'][number] & {
     report: string
     reportExists: boolean
-    rule?: BusinessRule
+    rules: (BusinessRule & { key: string })[]
   })[]
 }
 export async function runCommand(
@@ -219,10 +246,10 @@ export async function runCommand(
         .filter((i) => i.batch === p.batch && !i.result)
         .map((i) => {
           const report = reportPath(run, i.key)
-          const rule = run.rules?.[ruleFolder(i.key)]
+          const rules = snapshots(run, i)
           return {
             ...i,
-            ...(rule ? { rule } : {}),
+            rules,
             report,
             reportExists: existsSync(join(root, report)),
           }

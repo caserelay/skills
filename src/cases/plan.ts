@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import minimist from 'minimist'
 import { readFrontmatter } from '#@/shared/frontmatter.ts'
 import { readCaseFrontmatter, isPlatform } from '#@/shared/case-frontmatter.ts'
-import { ruleFolder, type BusinessRule } from '#@/shared/business-rules.ts'
-import { readRule } from '#@/cases/rules.ts'
+import { readRuleKeys, type BusinessRule } from '#@/shared/business-rules.ts'
+import { loadRule } from '#@/cases/rules.ts'
 
 export const casePattern =
   /^(?:jira\/[A-Z][A-Z0-9_]*-\d+|regression(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){2})\/CASE-\d{4,}$/
@@ -19,13 +19,17 @@ function catalog(root: string) {
       const key = file.slice(0, -3)
       if (!casePattern.test(key)) throw new Error('用例路径无效：' + file)
       const fields = readFrontmatter(readFileSync(join(dir, file), 'utf8'))
-      return { key, ...readCaseFrontmatter(fields, key.split('/')) }
+      return {
+        key,
+        rules: fields.rules,
+        ...readCaseFrontmatter(fields, key.split('/')),
+      }
     })
 }
 
 export function plan(root: string, args: string[], environment: string) {
   const values = minimist(args, {
-    string: ['_', 'stage', 'platform', 'tag', 'category', 'batch-size'],
+    string: ['_', 'stage', 'platform', 'tag', 'category', 'batch-size', 'rule'],
     unknown: (arg) => {
       if (arg.startsWith('-')) throw new Error('未知选项：' + arg)
       return true
@@ -34,6 +38,7 @@ export function plan(root: string, args: string[], environment: string) {
   const positionals: string[] = values._
   const list = (value?: string | string[]): string[] =>
     value === undefined ? [] : [value].flat()
+  const extra = readRuleKeys([...new Set(list(values.rule))])
   const platforms = list(values.platform)
   const batchSize = Number(values['batch-size'] ?? 5)
   if (!Number.isSafeInteger(batchSize) || batchSize < 1)
@@ -103,7 +108,8 @@ export function plan(root: string, args: string[], environment: string) {
       skipped.push(key)
       return false
     })
-    .map(({ key, title, platforms }, i) => ({
+    .map(({ key, title, platforms, rules }, i) => ({
+      ruleKeys: [...new Set([...readRuleKeys(rules), ...extra])],
       platform: platform ?? platforms[0],
       key,
       title,
@@ -114,14 +120,8 @@ export function plan(root: string, args: string[], environment: string) {
       '以下用例不适用于环境 ' + environment + '：' + skipped.join('、'),
     )
   const rules: Record<string, BusinessRule> = {}
-  for (const folder of new Set(items.map(({ key }) => ruleFolder(key)))) {
-    const file = join(root, 'docs/rules', folder + '.md')
-    try {
-      rules[folder] = readRule(readFileSync(file, 'utf8'), folder)
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    }
-  }
+  for (const key of new Set(items.flatMap((i) => i.ruleKeys)))
+    rules[key] = loadRule(root, key)
   return {
     batchSize,
     items,

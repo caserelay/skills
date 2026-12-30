@@ -62,6 +62,8 @@ cr-prd-to-test-cases Draft PC cases for DEMO-1234. Pressing Escape while editing
 cr-run-case JJSTD-12345 --env ft --platform pc
 ```
 
+Cases can reference shared rules by path, for example `rules: [tasks/RULE-0001]` points to `docs/rules/tasks/RULE-0001.md`. Each group has its own sequence. Repeat `--rule group/RULE-0001` on `new.mjs` to save defaults or on `run.mjs plan` and `start` to add rules for one run. Resuming uses the saved snapshot.
+
 Cases live under `docs/cases/`. The runner reads `config/env/` and optional rules in `docs/rules/`. It saves local progress under `.case-runs/` and reports under `docs/reports/env/<environment>/`. Multi-case runs also produce a batch summary. See the [report guide](skills/cr-run-case/references/report-format.md) for optional Midscene replay.
 
 ## Development

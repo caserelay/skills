@@ -1,3 +1,5 @@
+import { readRuleKeys } from '#@/shared/business-rules.ts'
+import { loadRule } from '#@/cases/rules.ts'
 import { mkdirSync, rmdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import minimist from 'minimist'
@@ -11,7 +13,9 @@ function createCase(
   title: string,
   env: string | undefined,
   platforms: Platform[],
+  rules: string[],
 ) {
+  for (const key of rules) loadRule(process.cwd(), key)
   const environment =
     env === undefined ? undefined : resolveTarget(env).environment
   const folder = join(casesDir, directory)
@@ -45,6 +49,7 @@ function createCase(
           title,
           summary: '',
           platforms,
+          ...(rules.length ? { rules } : {}),
           category: stage === 'regression' ? category : 'tasks',
           tags: [],
           createdAt,
@@ -93,7 +98,7 @@ function run() {
       if (arg.startsWith('-')) throw new Error('未知选项：' + arg)
       return true
     },
-    string: ['_', 'env', 'platform'],
+    string: ['_', 'env', 'platform', 'rule'],
   })
   const [directory, title] = args._
 
@@ -106,7 +111,7 @@ function run() {
     /[\r\n]/.test(title)
   ) {
     throw new Error(
-      '用法：node new.mjs <jira/Jira编号 或 regression/业务功能/子功能> "<用例标题>" [--platform pc|mb]',
+      '用法：node new.mjs <jira/Jira编号 或 regression/业务功能/子功能> "<用例标题>" [--platform pc|mb] [--rule 分组/RULE-0001]',
     )
   }
 
@@ -118,6 +123,7 @@ function run() {
     title.trim(),
     args.env,
     readPlatforms(Array.isArray(selected) ? selected : [selected]),
+    readRuleKeys([args.rule ?? []].flat()),
   )
 }
 

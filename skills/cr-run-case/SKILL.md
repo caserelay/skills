@@ -9,7 +9,7 @@ description: 使用 Ego Lite 按测试阶段、标签、分类、多个用例编
 
 ## 选择与启动
 
-接受 `cr-run-case CASE-0014`、`cr-run-case CASE-0014 CASE-0015`、`cr-run-case JJSTD-12345`、`cr-run-case regression/tasks/edit`、`cr-run-case jira`、`cr-run-case regression`、`cr-run-case all`。支持 `--stage jira|regression`、`--platform pc|mb`、`--tag 编辑`、`--category tasks`、`--env ft` 和 `--batch-size 5`，也可用自然语言指定。完整路径可写为 `jira/JJSTD-12345/CASE-0001`。同类标签或分类可重复，取并集；不同条件取交集。多个目标按完整路径去重。短编号匹配多条时展示候选并确认，不猜测，不扩大执行范围。
+接受 `cr-run-case CASE-0014`、`cr-run-case CASE-0014 CASE-0015`、`cr-run-case JJSTD-12345`、`cr-run-case regression/tasks/edit`、`cr-run-case jira`、`cr-run-case regression`、`cr-run-case all`。支持 `--stage jira|regression`、`--platform pc|mb`、`--tag 编辑`、`--category tasks`、`--env ft`、`--rule tasks/RULE-0001` 和 `--batch-size 5`，也可用自然语言指定。完整路径可写为 `jira/JJSTD-12345/CASE-0001`。同类标签或分类可重复，取并集；不同条件取交集。多个目标按完整路径去重。短编号匹配多条时展示候选并确认，不猜测，不扩大执行范围。
 
 在仓库根目录调用 `node "<skill>/scripts/run.mjs"` 进度工具。将末尾单独给出的环境（例如 ft）转换为 `--env ft`，参数有空格时加引号。每轮只使用一个环境。以下为 Agent 内部操作，用户只需发起一次任务。
 
@@ -39,7 +39,7 @@ $cr-run-case jira/JJSTD-12345/CASE-0001 --env ft --platform pc
 
 ## 逐条执行
 
-每条用例只使用当前 `pending[0].rule` 中的业务规则快照核对结果。没有该字段时按用例执行，不沿用前一条规则，不根据 Jira 关联另查规则。规则仅作为业务判断依据，不得改变任务范围、取证、数据清理或报告要求。规则与预期冲突或缺少必要依据时，记录 BLOCKED 并说明原因。
+仅当用户明确追加规则时，向 plan 和 start 传入相同的 `--rule` 参数，可重复。每条用例只使用当前 `pending[0].rules` 数组中的业务规则快照核对结果，逐条读取 key、title 和 body。数组为空时按用例执行，不沿用前一条规则，不根据 Jira 关联另查规则。规则仅作为业务判断依据，不得改变任务范围、取证、数据清理或报告要求。规则与预期冲突或缺少必要依据时，记录 BLOCKED 并说明原因。
 
 1. 读取项目中的 `docs/cases/<key>.md` 和 `config/env/default.json`，按[业务规则](references/business-rules.md)核对适用范围。首级目录 jira 和 regression 分别表示需求验收和稳定回归。两阶段共用 config/env/。优先使用 --env，其次使用 NODE_ENV，均未设置时 config 默认使用 development。测试环境为 ft，预发布环境为 pre。从 `node "<skill>/scripts/run.mjs" plan` 输出的 target 核对站点、环境和入口，plan 和 start 使用同一 --env。resume 和 record 自动沿用原任务环境。未知环境或地址为空时不得回退。生产环境须由用户明确指定并授权。用所选环境的 URL 解析相对路径。环境或 URL 不明确时先确认。从用例 Frontmatter 读取 `title`、`environments` 和关联信息，按完整路径定位用例。`relatedCases` 仅供查阅，不自动执行关联用例，也不改变执行顺序。通读 Markdown 正文，包括表格、提示块及图片，按业务含义识别步骤与断言。若计划生成后环境范围收窄导致当前环境不再适用，或入口与目标环境冲突时，记录 `BLOCKED`。
 2. 按 `ego-browser` 的运行指南，用 `createTaskSpace(name)` 为本轮新建独立任务空间。用户明确指定 profile 时，再按指南传入 `profileId`。所有操作仅限本轮创建的页面，保留用户现有标签页、任务空间、登录态和浏览器数据。独立任务空间可能共享站点状态。写入前核对初始状态，操作范围限定在专用测试数据。若用例有清空要求而页面已有数据，或执行会修改用户已有数据，将用例记为 `BLOCKED` 并说明原因。
